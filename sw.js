@@ -1,6 +1,6 @@
-importScripts("./config.js?v=6");
-importScripts("./work/dynamic.config.js?v=6");
-importScripts("./work/dynamic.worker.js?v=6");
+importScripts("./config.js?v=7");
+importScripts("./work/dynamic.config.js?v=7");
+importScripts("./work/dynamic.worker.js?v=7");
 
 const dynamic = new Dynamic();
 const AUTH_CACHE = "private-kahoot-auth-v1";
@@ -199,7 +199,7 @@ self.addEventListener("fetch", (event) => {
       ) {
         if (!(await unlocked())) {
           return Response.redirect(
-            location.origin + self.__ABYSS_BASE__ + "index.html",
+            location.origin + self.__PRIVATE_KAHOOT_BASE__ + "index.html",
             302
           );
         }

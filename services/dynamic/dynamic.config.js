@@ -1,7 +1,7 @@
 // See documentation for more information
 (function () {
   function inferBase() {
-    if (self.__ABYSS_BASE__) return self.__ABYSS_BASE__;
+    if (self.__PRIVATE_KAHOOT_BASE__) return self.__PRIVATE_KAHOOT_BASE__;
 
     var pathname = (self.location && self.location.pathname) || "";
     var markers = ["/classes/english/", "/work/"];
@@ -28,13 +28,13 @@
     (self.location && self.location.hostname) || ""
   );
   var bare =
-    self.__ABYSS_BARE__ ||
+    self.__PRIVATE_KAHOOT_BARE__ ||
     (localHost
       ? base + "bare/"
       : "https://private-kahoot-bare.damonrosshutchins.workers.dev/");
 
-  self.__ABYSS_BASE__ = base;
-  self.__ABYSS_BARE__ = bare;
+  self.__PRIVATE_KAHOOT_BASE__ = base;
+  self.__PRIVATE_KAHOOT_BARE__ = bare;
 
   self.__dynamic$config = {
     prefix: base + "classes/english/",

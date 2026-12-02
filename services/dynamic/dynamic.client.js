@@ -37,7 +37,7 @@ cookie/index.js:
 */
 //# sourceMappingURL=dynamic.client.js.map
 
-/* Abyss: route Web/Shared Workers through the Dynamic proxy. */
+/* Private Kahoot: route Web/Shared Workers through the Dynamic proxy. */
 (function () {
   if (typeof window === "undefined" || typeof Worker === "undefined") return;
   var cfg = self.__dynamic$config;
