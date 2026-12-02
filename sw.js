@@ -1,6 +1,6 @@
-importScripts("./config.js?v=7");
-importScripts("./work/dynamic.config.js?v=7");
-importScripts("./work/dynamic.worker.js?v=7");
+importScripts("./config.js?v=8");
+importScripts("./work/dynamic.config.js?v=8");
+importScripts("./work/dynamic.worker.js?v=8");
 
 const dynamic = new Dynamic();
 const AUTH_CACHE = "private-kahoot-auth-v1";
@@ -37,13 +37,9 @@ function rewriteTargetHtml(response) {
   const type = response.headers.get("content-type") || "";
   if (!type.toLowerCase().includes("text/html")) return response;
 
-  return response.text().then((html) => {
+  return response.clone().text().then((html) => {
     if (!/(?:x-network\.lol|kahoot\.it|kahoot\.com)/i.test(html)) {
-      return new Response(html, {
-        status: response.status,
-        statusText: response.statusText,
-        headers: response.headers,
-      });
+      return response;
     }
 
     const prefix = self.__dynamic$config.prefix;
