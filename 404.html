@@ -17,7 +17,7 @@
             : firstSegment
             ? "/" + firstSegment + "/"
             : "/";
-        var retryKey = "abyss-service-worker-retry";
+        var retryKey = "private-kahoot-service-worker-retry";
 
         if (sessionStorage.getItem(retryKey)) {
           sessionStorage.removeItem(retryKey);

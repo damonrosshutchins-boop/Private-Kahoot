@@ -31,7 +31,7 @@
     self.__ABYSS_BARE__ ||
     (localHost
       ? base + "bare/"
-      : "https://abyss-bare.damonrosshutchins.workers.dev/");
+      : "https://private-kahoot-bare.damonrosshutchins.workers.dev/");
 
   self.__ABYSS_BASE__ = base;
   self.__ABYSS_BARE__ = bare;

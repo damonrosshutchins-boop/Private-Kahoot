@@ -206,14 +206,14 @@
                 }, 3000);
 
                 function onMessage(event) {
-                  if (!event.data || event.data.type !== "abyss-unlocked") return;
+                  if (!event.data || event.data.type !== "private-kahoot-unlocked") return;
                   clearTimeout(timer);
                   navigator.serviceWorker.removeEventListener("message", onMessage);
                   resolve();
                 }
 
                 navigator.serviceWorker.addEventListener("message", onMessage);
-                worker.postMessage({ type: "abyss-unlock" });
+                worker.postMessage({ type: "private-kahoot-unlock" });
               });
             });
         }

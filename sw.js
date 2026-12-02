@@ -1,6 +1,6 @@
-importScripts("./config.js?v=5");
-importScripts("./work/dynamic.config.js?v=5");
-importScripts("./work/dynamic.worker.js?v=5");
+importScripts("./config.js?v=6");
+importScripts("./work/dynamic.config.js?v=6");
+importScripts("./work/dynamic.worker.js?v=6");
 
 const dynamic = new Dynamic();
 const AUTH_CACHE = "private-kahoot-auth-v1";
@@ -159,7 +159,7 @@ async function redirectDynamicAsset(event) {
 }
 
 self.addEventListener("message", (event) => {
-  if (!event.data || event.data.type !== "abyss-unlock") return;
+  if (!event.data || event.data.type !== "private-kahoot-unlock") return;
 
   event.waitUntil(
     caches
@@ -174,7 +174,7 @@ self.addEventListener("message", (event) => {
       )
       .then(() => {
         if (event.source && event.source.postMessage) {
-          event.source.postMessage({ type: "abyss-unlocked" });
+          event.source.postMessage({ type: "private-kahoot-unlocked" });
         }
       })
   );
