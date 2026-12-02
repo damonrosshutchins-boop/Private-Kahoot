@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Private Access</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0d0f17;
+        --panel: #151927;
+        --line: #2a3046;
+        --text: #f5f7ff;
+        --muted: #9aa4c2;
+        --accent: #8b7cff;
+        --accent-strong: #a99dff;
+        --danger: #ff8f9c;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background:
+          radial-gradient(circle at 20% 10%, rgba(139, 124, 255, 0.2), transparent 30rem),
+          radial-gradient(circle at 90% 90%, rgba(62, 208, 190, 0.12), transparent 26rem),
+          var(--bg);
+        color: var(--text);
+        font: 16px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      main {
+        width: min(100%, 410px);
+        padding: 34px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: color-mix(in srgb, var(--panel) 92%, transparent);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+        backdrop-filter: blur(16px);
+      }
+
+      .badge {
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 22px;
+        border: 1px solid rgba(139, 124, 255, 0.45);
+        border-radius: 14px;
+        background: rgba(139, 124, 255, 0.12);
+        color: var(--accent-strong);
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.65rem;
+        letter-spacing: -0.03em;
+      }
+
+      p {
+        margin: 0 0 24px;
+        color: var(--muted);
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        color: #d9def0;
+        font-size: 0.86rem;
+        font-weight: 600;
+      }
+
+      input {
+        width: 100%;
+        height: 48px;
+        padding: 0 14px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        outline: none;
+        background: #0f1220;
+        color: var(--text);
+        font: inherit;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+      }
+
+      input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(139, 124, 255, 0.18);
+      }
+
+      button {
+        width: 100%;
+        height: 48px;
+        margin-top: 14px;
+        border: 0;
+        border-radius: 11px;
+        background: var(--accent);
+        color: #0c0b16;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background 150ms ease, transform 150ms ease;
+      }
+
+      button:hover {
+        background: var(--accent-strong);
+      }
+
+      button:active {
+        transform: translateY(1px);
+      }
+
+      button:disabled {
+        cursor: wait;
+        opacity: 0.65;
+      }
+
+      .error {
+        min-height: 1.4em;
+        margin: 12px 0 0;
+        color: var(--danger);
+        font-size: 0.9rem;
+      }
+
+      .hint {
+        margin: 18px 0 0;
+        color: #667092;
+        font-size: 0.78rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="badge" aria-hidden="true">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="4" y="10" width="16" height="10" rx="2.5" />
+          <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+          <circle cx="12" cy="15" r="1.25" fill="currentColor" stroke="none" />
+        </svg>
+      </div>
+
+      <h1>Private access</h1>
+      <p>Enter the password to open the proxy.</p>
+
+      <form id="gate">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" autofocus required />
+        <button id="submit" type="submit">Unlock</button>
+        <p class="error" id="error" role="alert"></p>
+      </form>
+
+      <p class="hint">This page is a private gateway. Do not share the password.</p>
+    </main>
+
+    <script>
+      (function () {
+        var PASSWORD_HASH = "3fb8f3e7ae3cc4e6dbc4df5bf848b7ee0421ab58b1854807bec76d7a924f5b60";
+        var TARGET = "https://clients.x-network.lol/kahoot";
+        var path = location.pathname || "/";
+        var base = path.slice(0, path.lastIndexOf("/") + 1);
+        var form = document.getElementById("gate");
+        var input = document.getElementById("password");
+        var button = document.getElementById("submit");
+        var error = document.getElementById("error");
+
+        function message(text) {
+          error.textContent = text;
+        }
+
+        function digest(value) {
+          return crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)).then(function (buffer) {
+            return Array.from(new Uint8Array(buffer))
+              .map(function (byte) { return byte.toString(16).padStart(2, "0"); })
+              .join("");
+          });
+        }
+
+        function activeWorker(registration) {
+          var worker = registration.active || registration.installing || registration.waiting;
+          if (!worker) return Promise.reject(new Error("The proxy is not ready yet."));
+          if (worker.state === "activated") return Promise.resolve(worker);
+
+          return new Promise(function (resolve, reject) {
+            worker.addEventListener("statechange", function () {
+              if (worker.state === "activated") resolve(worker);
+              if (worker.state === "redundant") reject(new Error("The proxy failed to start."));
+            });
+          });
+        }
+
+        function unlockProxy() {
+          return navigator.serviceWorker
+            .register(base + "sw.js", { scope: base + "classes/" })
+            .then(activeWorker)
+            .then(function (worker) {
+              return new Promise(function (resolve, reject) {
+                var timer = setTimeout(function () {
+                  reject(new Error("The proxy did not unlock. Try again."));
+                }, 3000);
+
+                function onMessage(event) {
+                  if (!event.data || event.data.type !== "abyss-unlocked") return;
+                  clearTimeout(timer);
+                  navigator.serviceWorker.removeEventListener("message", onMessage);
+                  resolve();
+                }
+
+                navigator.serviceWorker.addEventListener("message", onMessage);
+                worker.postMessage({ type: "abyss-unlock" });
+              });
+            });
+        }
+
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          message("");
+          button.disabled = true;
+          button.textContent = "Checking…";
+
+          digest(input.value).then(function (hash) {
+            if (hash !== PASSWORD_HASH) throw new Error("Incorrect password.");
+            return unlockProxy();
+          }).then(function () {
+            location.href = base + "classes/english/route?url=" + encodeURIComponent(TARGET);
+          }).catch(function (problem) {
+            message(problem && problem.message ? problem.message : "Could not unlock the proxy.");
+          }).finally(function () {
+            button.disabled = false;
+            button.textContent = "Unlock";
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

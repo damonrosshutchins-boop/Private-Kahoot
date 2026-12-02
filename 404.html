@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Private Access</title>
+  </head>
+  <body>
+    <p>Opening the private proxy…</p>
+    <script>
+      (function () {
+        var marker = location.pathname.indexOf("/classes/");
+        var firstSegment = location.pathname.split("/").filter(Boolean)[0];
+        var base =
+          marker >= 0
+            ? location.pathname.slice(0, marker + 1)
+            : firstSegment
+            ? "/" + firstSegment + "/"
+            : "/";
+        var retryKey = "abyss-service-worker-retry";
+
+        if (sessionStorage.getItem(retryKey)) {
+          sessionStorage.removeItem(retryKey);
+          location.replace(base);
+          return;
+        }
+
+        sessionStorage.setItem(retryKey, "1");
+        navigator.serviceWorker
+          .register(base + "sw.js", { scope: base + "classes/" })
+          .then(function () {
+            return navigator.serviceWorker.ready;
+          })
+          .then(function () {
+            location.reload();
+          })
+          .catch(function () {
+            sessionStorage.removeItem(retryKey);
+            location.replace(base);
+          });
+      })();
+    </script>
+  </body>
+</html>
